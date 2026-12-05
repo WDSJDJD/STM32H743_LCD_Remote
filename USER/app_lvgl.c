@@ -29,6 +29,7 @@
 
 #include "main.h"
 #include "lcd.h"
+#include "tim.h"   /* htim1: PWM backlight */
 #include "touch.h"
 
 #include "lvgl.h"
@@ -124,6 +125,40 @@ static void cal_screen_init(void)
 
 void app_lvgl_boot(void)
 {
+
+#if (TEST_LEVEL == 5)
+    /* ======================================================================
+     * 纯背光测试（TEST_LEVEL = 5）
+     *
+     * 完全不碰 FMC / LCD / 触摸 / LVGL，只把 PA8(TIM1_CH1) 开到 100%，
+     * 然后死循环停在这里。
+     *
+     * 区分两种故障：
+     *   A. 背光亮了 -> 屏和背光驱动都正常，问题在 LCD_Init()(FMC) 卡死
+     *   B. 背光不亮 -> 硬件问题：背光供电 / 升压 / PA8 / 屏供电
+     * ====================================================================== */
+    {
+        GPIO_InitTypeDef gp;
+
+        __HAL_RCC_GPIOA_CLK_ENABLE();
+
+        gp.Pin   = GPIO_PIN_8;
+        gp.Mode  = GPIO_MODE_OUTPUT_PP;
+        gp.Pull  = GPIO_NOPULL;
+        gp.Speed = GPIO_SPEED_FREQ_LOW;
+        HAL_GPIO_Init(GPIOA, &gp);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, GPIO_PIN_SET);
+
+        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, htim1.Init.Period);
+        HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+    }
+
+    for (;;)
+    {
+        __NOP();
+    }
+#endif
+
     /* ---- 1. 屏幕：ST7796S over FMC(8080) ---- */
     LCD_Init();
     LCD_Backlight(80);
