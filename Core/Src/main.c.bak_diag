@@ -1,0 +1,110 @@
+﻿/* USER CODE BEGIN Header */
+/**
+  ******************************************************************************
+  * @file    main.c
+  * @brief   STM32H743ZIT6 + ST7796S(480x320, FMC/8080) + GT1151 + LVGL v9.3
+  *
+  *  实际接线（由 CubeMX 生成，见 Core/Src/fmc.c 的 GPIO 注释）：
+  *      PF0  -> FMC_A0      屏 RS / DC
+  *      PC7  -> FMC_NE1     屏 CS
+  *      PD4  -> FMC_NOE     屏 RD
+  *      PD5  -> FMC_NWE     屏 WR
+  *      D0..D15 -> PD0 PD1 PD14 PD15 PD8 PD9 PD10 / PE7..PE15
+  *      PB0  -> LCD_RST
+  *      PB1  -> CTP_RST
+  *      PB2  -> CTP_INT
+  *      PA8  -> TIM1_CH1    背光 PWM
+  *      PB6 / PB7 -> I2C1_SCL / SDA   触摸
+  ******************************************************************************
+  */
+/* USER CODE END Header */
+
+#include "main.h"
+#include "i2c.h"
+#include "tim.h"
+#include "gpio.h"
+#include "fmc.h"
+#include "SystemClock_Config.h"
+
+#include "lcd.h"
+
+/* ============================================================================
+ *  分步验证开关
+ *      1 = 只画纯色色块，完全不碰 LVGL   <- 第一次上电请先烧这个
+ *      0 = 正常跑 LVGL 界面
+ *
+ *  第一次编译时，建议先在 Keil 工程里把 lv_port_disp.c / lv_port_indev.c
+ *  和整个 LVGL 组「Exclude from build」，先把屏幕点亮，
+ *  再把它们放回来、把 TEST_LEVEL 改成 0。
+ * ========================================================================== */
+#define TEST_LEVEL   1
+
+#if (TEST_LEVEL == 0)
+#include "touch.h"
+#include "lvgl.h"
+#include "lv_port_disp.h"
+#include "lv_port_indev.h"
+#endif
+
+int main(void)
+{
+  /* MPU 必须在 HAL_Init 之前配好：后面要开 D-Cache，
+     得先让 0x60000000 那块（FMC）变成 Device 属性，否则写像素会被缓存吃掉 */
+  MPU_Config();
+
+  /* ！！原版这里漏了 HAL_Init()，导致 HAL_Delay / HAL_GetTick 完全不工作 ！！ */
+  HAL_Init();                      /* 初始化 HAL、NVIC 分组，并启动 1ms SysTick */
+
+  SCB_EnableICache();
+  SCB_EnableDCache();
+
+  SystemClock_Config();            /* HSI 64MHz -> PLL -> 480MHz，AXI/HCLK = 240MHz */
+
+  MX_GPIO_Init();
+  MX_FMC_Init();
+  MX_I2C1_Init();
+  MX_TIM1_Init();
+
+  /* ---------------- 第 1 步：点亮屏幕 ---------------- */
+  LCD_Init();
+
+  /* 全屏纯红：能整屏变红，说明 FMC 通路、RS 地址、写时序全对了 */
+  LCD_Fill(0, 0, LCD_WIDTH - 1, LCD_HEIGHT - 1, 0xF800);
+
+  LCD_Backlight(80);               /* 背光 80%（PA8 / TIM1_CH1） */
+
+#if (TEST_LEVEL == 1)
+
+  /* 左中右三个色块：红 | 绿 | 蓝
+     用来确认 显示方向 和 颜色顺序（红蓝是否颠倒） */
+  LCD_Fill(  0, 0, 159, LCD_HEIGHT - 1, 0xF800);   /* 红 */
+  LCD_Fill(160, 0, 319, LCD_HEIGHT - 1, 0x07E0);   /* 绿 */
+  LCD_Fill(320, 0, 479, LCD_HEIGHT - 1, 0x001F);   /* 蓝 */
+
+  while (1)
+  {
+  }
+
+#else
+
+  /* ---------------- 第 2 步：电容触摸 ---------------- */
+  GT_Init();                       /* 找不到芯片也不会卡住 */
+
+  /* ---------------- 第 3 步：LVGL ---------------- */
+  lv_init();
+  lv_port_disp_init();
+  lv_port_indev_init();
+
+  /* ---------------- 第 4 步：界面 ---------------- */
+  lv_obj_t * label = lv_label_create(lv_screen_active());
+  lv_label_set_text(label, "Hello LVGL");
+  lv_obj_center(label);
+
+  while (1)
+  {
+    lv_timer_handler();
+    HAL_Delay(5);                  /* 约 200Hz 调用，别用纯空转 */
+  }
+
+#endif
+}

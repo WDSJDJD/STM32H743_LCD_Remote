@@ -1,0 +1,59 @@
+# ============ Keil MDK 构建输出（不入库）============
+MDK-ARM/*/*.o
+MDK-ARM/*/*.d
+MDK-ARM/*/*.crf
+MDK-ARM/*/*.dep
+MDK-ARM/*/*.lnp
+MDK-ARM/*/*.axf
+MDK-ARM/*/*.hex
+MDK-ARM/*/*.bin
+MDK-ARM/*/*.map
+MDK-ARM/*/*.lst
+MDK-ARM/*/*.htm
+MDK-ARM/*/*.iex
+MDK-ARM/*/*.sct
+MDK-ARM/*/*.__i
+MDK-ARM/*/*.bak
+MDK-ARM/*/*.scvd
+MDK-ARM/*.uvguix.*
+MDK-ARM/*.uvoptx
+MDK-ARM/JLinkLog.txt
+MDK-ARM/EventRecorderStub.scvd
+
+# ============ LVGL 库的体积大户（可重新 clone v9.3.0）============
+# 只保留 lvgl/src（编译必需）和 lv_conf.h
+LVGL/lvgl/tests/
+LVGL/lvgl/demos/
+LVGL/lvgl/docs/
+LVGL/lvgl/examples/
+LVGL/lvgl/scripts/
+LVGL/lvgl/env_support/
+LVGL/lvgl/.github/
+LVGL/lvgl/.devcontainer/
+LVGL/lvgl/zephyr/
+LVGL/lvgl/xmls/
+
+# ============ 备份目录 ============
+_backup_*/
+
+# ============ 仿真器产物 ============
+sim/*.exe
+sim/*.o
+sim/*.obj
+
+# ============ 编辑器 / 系统 ============
+.vscode/
+Thumbs.db
+Desktop.ini
+*.log
+
+# ============ 保留 ============
+# USER/           —— 自己写的应用层、驱动层、UI
+# Core/           —— CubeMX 生成的启动/时钟/中断
+# Drivers/        —— HAL + CMSIS（编译必需）
+# Middlewares/    —— FreeRTOS
+# LVGL/lvgl/src   —— LVGL 内核源码
+# LVGL/lv_conf.h  —— LVGL 配置
+# MDK-ARM/*.uvprojx —— Keil 工程文件
+# sim/            —— PC 模拟器源码
+# tools/          —— 脚本
