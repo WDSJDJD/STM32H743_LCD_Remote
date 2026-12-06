@@ -3,7 +3,12 @@
 STM32H743ZIT6 + 480×320 电容触摸屏 + LVGL 9.3 + FreeRTOS 的**手机式界面遥控器**，
 通过 LLCC68 LoRa 模块无线控制自平衡小车。
 
-![界面](docs/preview.png)
+| 主屏幕 | 下拉控制中心 |
+|:---:|:---:|
+| ![主屏幕](docs/preview.png) | ![控制中心](docs/preview-control.png) |
+
+> 以上截图来自 `sim/` 里的 PC 模拟器 —— 它和固件跑的是**同一份 `ui_*.c`**，
+> 只是把底层显示/输入换成了 SDL，所以界面和真机一致。
 
 ## 硬件
 

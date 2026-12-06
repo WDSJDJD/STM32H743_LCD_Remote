@@ -75,7 +75,9 @@ int main(void)
        全放在调度器启动之前做，单线程、时序确定。
        里面会做：LCD_Init / 背光 / GT_Init / lv_init /
                  注册显示和输入设备 / ui_init。 */
+#if !APP_HEADLESS
     app_lvgl_boot();
+#endif
 
     /* ---------------- 第 3 步：ADC + 按键的硬件初始化 ----------------
        app_input_* 是驱动层（不含 RTOS），只负责把硬件配好。
@@ -97,7 +99,9 @@ int main(void)
     /* ---------------- 第 5 步：创建任务 ----------------
        优先级：LvglTask(AboveNormal) > InputTask/CommsTask(Normal)，
        保证界面刷新永远优先。 */
+#if !APP_HEADLESS
     app_lvgl_start();
+#endif
     app_input_start();
     app_comms_start();
 
