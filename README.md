@@ -84,4 +84,4 @@ LVGL 的 `tests/demos/docs/examples/scripts/env_support` 为了控制仓库体�
 
 ## 相关仓库
 
-- 被控端：https://github.com/WDSJDJD/BYSELF_STM32H743ZIT6
+- 被控端：https://github.com/WDSJDJD/STM32H743_BalanceRobot
